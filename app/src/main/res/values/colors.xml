@@ -1,21 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ivory">#F3F6FB</color>
-    <color name="cream">#EAF0FF</color>
-    <color name="peach_light">#EAF2FF</color>
-
-    <color name="terracotta">#0F6DFF</color>
-    <color name="terracotta_dark">#0A5FDB</color>
-
-    <color name="sage">#1D7AF6</color>
-    <color name="sage_dark">#0F2947</color>
-    <color name="sage_light">#EAF2FF</color>
-
-    <color name="text_primary">#1D2430</color>
-    <color name="text_secondary">#6D7785</color>
-
-    <color name="input_background">#F3F5F9</color>
-    <color name="input_stroke">#D8DDE7</color>
+    <color name="blue">#2563EB</color>
+    <color name="blue_dark">#1D4ED8</color>
+    <color name="navy">#1E293B</color>
+    <color name="ink">#0F172A</color>
+    <color name="muted">#64748B</color>
+    <color name="hint">#94A3B8</color>
+    <color name="bg">#F8FAFC</color>
+    <color name="input_bg">#F1F5F9</color>
+    <color name="border">#E2E8F0</color>
+    <color name="red">#DC2626</color>
+    <color name="green">#16A34A</color>
+    <color name="orange">#F59E0B</color>
+    <color name="pale_blue">#EFF6FF</color>
+    <color name="pale_red">#FEF2F2</color>
     <color name="white">#FFFFFF</color>
-    <color name="peach">#F5F8FF</color>
+    <color name="sky">#93C5FD</color>
 </resources>

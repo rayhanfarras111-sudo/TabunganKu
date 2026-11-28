@@ -1,199 +1,238 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/transaksiRoot"
+    android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F3F6FB"
+    android:background="@color/bg"
     android:fillViewport="true"
-    android:scrollbars="vertical">
+    android:overScrollMode="never">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="20dp">
 
         <TextView
-            android:id="@+id/btnKembali"
+            android:id="@+id/btn_kembali"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:text="← Kembali"
-            android:textColor="#1E6FFF"
-            android:textSize="18sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Tambah Transaksi"
-            android:textColor="#1A2433"
-            android:textSize="34sp"
+            android:paddingTop="4dp"
+            android:paddingBottom="16dp"
+            android:text="←  Kembali"
+            android:textColor="@color/blue"
+            android:textSize="15sp"
             android:textStyle="bold" />
 
         <TextView
-            android:layout_width="match_parent"
+            android:id="@+id/txt_judul"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:text="Tambah Transaksi"
+            android:textColor="@color/ink"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/txt_subjudul"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="20dp"
             android:text="Yuk, catat keuanganmu hari ini."
-            android:textColor="#6A7486"
-            android:textSize="16sp" />
+            android:textColor="@color/muted"
+            android:textSize="14sp" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:background="#F5F8FF"
+            android:background="@drawable/bg_card"
+            android:elevation="4dp"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:padding="20dp">
 
-            <TextView
+            <TextView style="@style/Label" android:text="JENIS TRANSAKSI" android:textColor="@color/muted" android:textSize="11sp" />
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Jenis Transaksi"
-                android:textColor="#2A3351"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <RadioGroup
-                android:id="@+id/rgJenisTransaksi"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="horizontal">
-
-                <RadioButton
-                    android:id="@+id/rbPemasukan"
+                android:layout_marginBottom="18dp"
+                android:background="@drawable/bg_toggle_box"
+                android:orientation="horizontal"
+                android:padding="4dp">
+                <TextView
+                    android:id="@+id/tab_masuk"
                     android:layout_width="0dp"
-                    android:layout_height="54dp"
+                    android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:background="#F3F5F9"
-                    android:button="@null"
-                    android:checked="true"
                     android:gravity="center"
-                    android:text="Pemasukan"
-                    android:textColor="#1A2433"
-                    android:textSize="16sp" />
-
-                <RadioButton
-                    android:id="@+id/rbPengeluaran"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp"
+                    android:text="↑  Pemasukan"
+                    android:textSize="14sp" />
+                <TextView
+                    android:id="@+id/tab_keluar"
                     android:layout_width="0dp"
-                    android:layout_height="54dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp"
+                    android:text="↓  Pengeluaran"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <TextView style="@style/Label" android:text="Nominal (Rp)" />
+            <LinearLayout
+                style="@style/InputBox"
+                android:layout_marginBottom="10dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Rp"
+                    android:textColor="@color/ink"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+                <EditText
+                    android:id="@+id/et_nominal"
+                    style="@style/InputText"
+                    android:hint="0"
+                    android:inputType="number"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/btn_hapus_nominal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:padding="6dp"
+                    android:text="ⓧ"
+                    android:textColor="@color/muted"
+                    android:textSize="18sp" />
+            </LinearLayout>
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="18dp"
+                android:overScrollMode="never"
+                android:scrollbars="none">
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+                    <TextView android:id="@+id/chip_20" style="@style/QuickChip" android:text="+20.000" />
+                    <TextView android:id="@+id/chip_50" style="@style/QuickChip" android:text="+50.000" />
+                    <TextView android:id="@+id/chip_100" style="@style/QuickChip" android:text="+100.000" />
+                    <TextView android:id="@+id/chip_500" style="@style/QuickChip" android:text="+500.000" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <TextView style="@style/Label" android:text="Kategori" />
+            <LinearLayout
+                android:id="@+id/cat_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:orientation="horizontal" />
+
+            <LinearLayout
+                android:id="@+id/box_sub"
+                style="@style/InputBox"
+                android:layout_marginBottom="18dp">
+                <Spinner
+                    android:id="@+id/spn_sub"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:paddingStart="0dp" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="∨"
+                    android:textColor="@color/muted"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <TextView style="@style/Label" android:text="Tanggal" />
+            <LinearLayout
+                android:id="@+id/btn_tanggal"
+                style="@style/InputBox"
+                android:layout_marginBottom="18dp"
+                android:paddingTop="14dp"
+                android:paddingBottom="14dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="📅"
+                    android:textSize="16sp" />
+                <TextView
+                    android:id="@+id/txt_tanggal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
+                    android:text="14 Okt 2026"
+                    android:textColor="@color/ink"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <TextView
+                    style="@style/Label"
+                    android:layout_width="0dp"
                     android:layout_weight="1"
-                    android:background="#F3F5F9"
-                    android:button="@null"
-                    android:gravity="center"
-                    android:text="Pengeluaran"
-                    android:textColor="#1A2433"
-                    android:textSize="16sp" />
-            </RadioGroup>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="Nominal (Rp)"
-                android:textColor="#2A3351"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
+                    android:text="Catatan (Opsional)" />
+                <TextView
+                    android:id="@+id/txt_hitung"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0/100"
+                    android:textColor="@color/muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
             <EditText
-                android:id="@+id/etNominal"
-                android:layout_width="match_parent"
-                android:layout_height="58dp"
-                android:layout_marginTop="10dp"
-                android:background="#F3F5F9"
-                android:hint="Rp0"
-                android:inputType="number"
-                android:paddingStart="18dp"
-                android:paddingEnd="18dp"
-                android:textColor="#1A2433"
-                android:textColorHint="#8A95A5"
-                android:textSize="20sp" />
-
-            <TextView
+                android:id="@+id/et_catatan"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="Kategori"
-                android:textColor="#2A3351"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <Spinner
-                android:id="@+id/spKategori"
-                android:layout_width="match_parent"
-                android:layout_height="58dp"
-                android:layout_marginTop="10dp"
-                android:background="#F3F5F9" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="Tanggal"
-                android:textColor="#2A3351"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <EditText
-                android:id="@+id/etTanggal"
-                android:layout_width="match_parent"
-                android:layout_height="58dp"
-                android:layout_marginTop="10dp"
-                android:background="#F3F5F9"
-                android:focusable="false"
-                android:hint="10/14/2026"
-                android:paddingStart="18dp"
-                android:paddingEnd="18dp"
-                android:textColor="#1A2433"
-                android:textColorHint="#8A95A5"
-                android:textSize="18sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="Catatan (Opsional)"
-                android:textColor="#2A3351"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <EditText
-                android:id="@+id/etCatatan"
-                android:layout_width="match_parent"
-                android:layout_height="90dp"
-                android:layout_marginTop="10dp"
-                android:background="#F3F5F9"
+                android:background="@drawable/bg_input"
                 android:gravity="top|start"
                 android:hint="Tulis keterangan transaksi..."
-                android:inputType="textCapSentences|textMultiLine"
-                android:padding="18dp"
-                android:textColor="#1A2433"
-                android:textColorHint="#8A95A5"
-                android:textSize="16sp" />
-
-            <Button
-                android:id="@+id/btnSimpanTransaksi"
-                android:layout_width="match_parent"
-                android:layout_height="64dp"
-                android:layout_marginTop="24dp"
-                android:background="#1E6FFF"
-                android:text="Simpan Transaksi"
-                android:textAllCaps="false"
-                android:textColor="#FFFFFF"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:inputType="textMultiLine|textCapSentences"
+                android:maxLength="100"
+                android:minLines="3"
+                android:padding="14dp"
+                android:textColor="@color/ink"
+                android:textColorHint="@color/hint"
+                android:textSize="14sp" />
         </LinearLayout>
+
+        <Button
+            android:id="@+id/btn_simpan"
+            style="@style/PrimaryButton"
+            android:layout_marginTop="20dp"
+            android:text="✓  Simpan Transaksi" />
+
+        <TextView
+            android:id="@+id/btn_batal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:paddingTop="14dp"
+            android:paddingBottom="14dp"
+            android:text="Batal"
+            android:textColor="@color/muted"
+            android:textSize="14sp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
             android:gravity="center"
-            android:text="Batal"
-            android:textColor="#1E6FFF"
-            android:textSize="18sp" />
+            android:text="🔒 Kelola uangmu, wujudkan tujuanmu."
+            android:textColor="@color/muted"
+            android:textSize="13sp" />
     </LinearLayout>
 </ScrollView>

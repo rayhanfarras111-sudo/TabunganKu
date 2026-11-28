@@ -1,284 +1,167 @@
 package com.example.tabunganku;
 
+import android.app.AlertDialog;
 import android.content.Intent;
-import android.database.Cursor;
-import android.graphics.Color;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
-import android.widget.LinearLayout;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
-import java.text.NumberFormat;
-import java.util.Locale;
+import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdSize;
+import com.google.android.gms.ads.AdView;
+import com.google.android.gms.ads.MobileAds;
+import com.google.android.gms.ads.initialization.InitializationStatus;
+import com.google.android.gms.ads.initialization.OnInitializationCompleteListener;
 
-public class HomeActivity extends AppCompatActivity {
+import java.util.Calendar;
+import java.util.List;
 
-    TextView btnTambahTransaksi;
-    TextView navRiwayat, navProfil;
+/** Beranda: saldo, ringkasan bulan ini, transaksi terbaru (RecyclerView), dan banner AdMob. */
+public class HomeActivity extends BaseActivity {
 
-    TextView tvTotalSaldo;
-    TextView tvTotalPemasukan;
-    TextView tvTotalPengeluaran;
-    TextView tvPesanTransaksiKosong;
+    // ID banner UJI dari Google. Ganti dengan ID unit iklan asli saat rilis.
+    private static final String ID_BANNER = "ca-app-pub-3940256099942544/6300978111";
 
-    LinearLayout containerTransaksiTerbaru;
-
-    DatabaseHelper databaseHelper;
+    private TextView txtSaldo, txtMasuk, txtKeluar, txtGreeting;
+    private ImageView imgAvatar, btnEyeSaldo;
+    private RecyclerView listTerbaru;
+    private TransaksiAdapter adapter;
+    private View dotNotif;
+    private AdView adView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!wajibLogin()) return;
         setContentView(R.layout.activity_home);
+        aturInsets();
+        BottomNav.pasang(this, BottomNav.HOME);
 
-        btnTambahTransaksi = findViewById(R.id.btnTambahTransaksi);
-        navRiwayat = findViewById(R.id.navRiwayat);
-        navProfil = findViewById(R.id.navProfil);
+        txtSaldo = (TextView) findViewById(R.id.txt_saldo);
+        txtMasuk = (TextView) findViewById(R.id.txt_masuk);
+        txtKeluar = (TextView) findViewById(R.id.txt_keluar);
+        txtGreeting = (TextView) findViewById(R.id.txt_greeting);
+        imgAvatar = (ImageView) findViewById(R.id.img_avatar);
+        btnEyeSaldo = (ImageView) findViewById(R.id.btn_eye_saldo);
+        listTerbaru = (RecyclerView) findViewById(R.id.list_terbaru);
+        dotNotif = findViewById(R.id.dot_notif);
 
-        tvTotalSaldo = findViewById(R.id.tvTotalSaldo);
-        tvTotalPemasukan = findViewById(R.id.tvTotalPemasukan);
-        tvTotalPengeluaran = findViewById(R.id.tvTotalPengeluaran);
+        // RecyclerView + Adapter (tanpa tombol Edit/Hapus di Beranda)
+        adapter = new TransaksiAdapter(this, null);
+        listTerbaru.setLayoutManager(new LinearLayoutManager(this));
+        listTerbaru.setNestedScrollingEnabled(false);
+        listTerbaru.setAdapter(adapter);
 
-        tvPesanTransaksiKosong =
-                findViewById(R.id.tvPesanTransaksiKosong);
+        pasangIklan();
 
-        containerTransaksiTerbaru =
-                findViewById(R.id.containerTransaksiTerbaru);
-
-        databaseHelper = new DatabaseHelper(this);
-
-        btnTambahTransaksi.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    HomeActivity.this,
-                    TransaksiActivity.class
-            );
-            startActivity(intent);
+        btnEyeSaldo.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                session.setSaldoTersembunyi(!session.isSaldoTersembunyi());
+                tampilkanSaldo();
+            }
         });
 
-        navRiwayat.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    HomeActivity.this,
-                    RiwayatActivity.class
-            );
-            startActivity(intent);
+        findViewById(R.id.btn_tambah).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(HomeActivity.this, TransaksiActivity.class));
+            }
         });
 
-        navProfil.setOnClickListener(v -> {
-            Intent intent = new Intent(
-                    HomeActivity.this,
-                    ProfilActivity.class
-            );
-            startActivity(intent);
+        findViewById(R.id.btn_lihat_semua).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(HomeActivity.this, RiwayatActivity.class));
+            }
         });
+
+        findViewById(R.id.btn_bell).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dotNotif.setVisibility(View.GONE);
+                new AlertDialog.Builder(HomeActivity.this)
+                        .setTitle("🔔 Notifikasi")
+                        .setMessage("Belum ada notifikasi baru.\n\nCatat transaksimu secara rutin ya supaya keuanganmu tetap terkontrol!")
+                        .setPositiveButton("Oke", null)
+                        .show();
+            }
+        });
+    }
+
+    /** Menyiapkan SDK AdMob dan memuat banner di bagian bawah Beranda. */
+    private void pasangIklan() {
+        MobileAds.initialize(this, new OnInitializationCompleteListener() {
+            @Override
+            public void onInitializationComplete(InitializationStatus initializationStatus) {
+            }
+        });
+
+        adView = new AdView(this);
+        adView.setAdUnitId(ID_BANNER);
+        adView.setAdSize(AdSize.BANNER);
+
+        FrameLayout wadah = (FrameLayout) findViewById(R.id.banner_container);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT);
+        lp.gravity = Gravity.CENTER_HORIZONTAL;
+        wadah.addView(adView, lp);
+
+        adView.loadAd(new AdRequest.Builder().build());
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-
-        perbaruiSaldo();
-        tampilkanTransaksiTerbaru();
+        if (adView != null) adView.resume();
+        if (!session.isLoggedIn()) return;
+        muatData();
     }
 
-    // Memperbarui ringkasan saldo
-    private void perbaruiSaldo() {
-        double pemasukan = databaseHelper.getTotalPemasukan();
-        double pengeluaran = databaseHelper.getTotalPengeluaran();
-        double saldo = pemasukan - pengeluaran;
-
-        tvTotalPemasukan.setText(formatRupiah(pemasukan));
-        tvTotalPengeluaran.setText(formatRupiah(pengeluaran));
-        tvTotalSaldo.setText(formatRupiah(saldo));
+    @Override
+    protected void onPause() {
+        if (adView != null) adView.pause();
+        super.onPause();
     }
 
-    // Mengambil dan menampilkan maksimal 3 transaksi terbaru
-    private void tampilkanTransaksiTerbaru() {
-
-        containerTransaksiTerbaru.removeAllViews();
-
-        Cursor cursor = databaseHelper.getTransaksi("Semua Transaksi");
-
-        try {
-            if (cursor == null || cursor.getCount() == 0) {
-                tvPesanTransaksiKosong.setVisibility(TextView.VISIBLE);
-                tvPesanTransaksiKosong.setText(
-                        "Catatan keuanganmu akan muncul di sini."
-                );
-                return;
-            }
-
-            tvPesanTransaksiKosong.setVisibility(TextView.GONE);
-
-            int jumlahDitampilkan = 0;
-
-            while (cursor.moveToNext() && jumlahDitampilkan < 3) {
-
-                int id = cursor.getInt(
-                        cursor.getColumnIndexOrThrow("id"));
-
-                String jenis = cursor.getString(
-                        cursor.getColumnIndexOrThrow("jenis"));
-
-                double nominal = cursor.getDouble(
-                        cursor.getColumnIndexOrThrow("nominal"));
-
-                String kategori = cursor.getString(
-                        cursor.getColumnIndexOrThrow("kategori"));
-
-                String tanggal = cursor.getString(
-                        cursor.getColumnIndexOrThrow("tanggal"));
-
-                String catatan = cursor.getString(
-                        cursor.getColumnIndexOrThrow("catatan"));
-
-                tambahItemTransaksi(
-                        id, jenis, nominal, kategori, tanggal, catatan
-                );
-
-                jumlahDitampilkan++;
-            }
-
-        } finally {
-            if (cursor != null) {
-                cursor.close();
-            }
-        }
+    @Override
+    protected void onDestroy() {
+        if (adView != null) adView.destroy();
+        super.onDestroy();
     }
 
-    // Membuat tampilan untuk setiap transaksi
-    private void tambahItemTransaksi(
-            int id,
-            String jenis,
-            double nominal,
-            String kategori,
-            String tanggal,
-            String catatan) {
-
-        int warnaUtama = jenis.equalsIgnoreCase("Pemasukan")
-                ? Color.rgb(76, 120, 88)
-                : Color.rgb(190, 91, 67);
-
-        String simbol = jenis.equalsIgnoreCase("Pemasukan")
-                ? "+"
-                : "−";
-
-        // Kartu transaksi
-        LinearLayout kartu = new LinearLayout(this);
-        kartu.setOrientation(LinearLayout.HORIZONTAL);
-        kartu.setGravity(Gravity.CENTER_VERTICAL);
-        kartu.setPadding(dp(14), dp(14), dp(14), dp(14));
-
-        GradientDrawable backgroundKartu = new GradientDrawable();
-        backgroundKartu.setColor(Color.WHITE);
-        backgroundKartu.setCornerRadius(dp(14));
-        kartu.setBackground(backgroundKartu);
-
-        LinearLayout.LayoutParams paramsKartu =
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
-
-        paramsKartu.bottomMargin = dp(10);
-        kartu.setLayoutParams(paramsKartu);
-
-        // Ikon pemasukan atau pengeluaran
-        TextView ikon = new TextView(this);
-        ikon.setText(simbol);
-        ikon.setTextColor(warnaUtama);
-        ikon.setTextSize(23);
-        ikon.setTypeface(null, Typeface.BOLD);
-        ikon.setGravity(Gravity.CENTER);
-
-        GradientDrawable backgroundIkon = new GradientDrawable();
-        backgroundIkon.setColor(
-                jenis.equalsIgnoreCase("Pemasukan")
-                        ? Color.rgb(231, 241, 229)
-                        : Color.rgb(250, 233, 225)
-        );
-        backgroundIkon.setCornerRadius(dp(12));
-        ikon.setBackground(backgroundIkon);
-
-        LinearLayout.LayoutParams paramsIkon =
-                new LinearLayout.LayoutParams(dp(42), dp(42));
-        ikon.setLayoutParams(paramsIkon);
-
-        // Bagian informasi transaksi
-        LinearLayout informasi = new LinearLayout(this);
-        informasi.setOrientation(LinearLayout.VERTICAL);
-
-        LinearLayout.LayoutParams paramsInformasi =
-                new LinearLayout.LayoutParams(
-                        0,
-                        LinearLayout.LayoutParams.WRAP_CONTENT,
-                        1
-                );
-
-        paramsInformasi.setMargins(dp(12), 0, dp(8), 0);
-        informasi.setLayoutParams(paramsInformasi);
-
-        TextView tvKategori = new TextView(this);
-        tvKategori.setText(kategori);
-        tvKategori.setTextColor(Color.rgb(54, 54, 54));
-        tvKategori.setTextSize(14);
-        tvKategori.setTypeface(null, Typeface.BOLD);
-
-        informasi.addView(tvKategori);
-
-        String detail = catatan == null || catatan.trim().isEmpty()
-                ? tanggal
-                : catatan + " • " + tanggal;
-
-        TextView tvDetail = new TextView(this);
-        tvDetail.setText(detail);
-        tvDetail.setTextColor(Color.rgb(120, 120, 120));
-        tvDetail.setTextSize(11);
-        tvDetail.setMaxLines(2);
-
-        LinearLayout.LayoutParams paramsDetail =
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
-        paramsDetail.topMargin = dp(4);
-        tvDetail.setLayoutParams(paramsDetail);
-
-        informasi.addView(tvDetail);
-
-        // Nominal transaksi
-        TextView tvNominal = new TextView(this);
-        tvNominal.setText(simbol + " " + formatRupiah(nominal));
-        tvNominal.setTextColor(warnaUtama);
-        tvNominal.setTextSize(12);
-        tvNominal.setTypeface(null, Typeface.BOLD);
-        tvNominal.setGravity(Gravity.END);
-
-        kartu.addView(ikon);
-        kartu.addView(informasi);
-        kartu.addView(tvNominal);
-
-        containerTransaksiTerbaru.addView(kartu);
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
     }
 
-    // Format nominal menjadi mata uang Rupiah
-    private String formatRupiah(double nominal) {
-        NumberFormat format = NumberFormat.getCurrencyInstance(
-                new Locale("id", "ID")
-        );
-
-        format.setMaximumFractionDigits(0);
-        format.setMinimumFractionDigits(0);
-
-        return format.format(nominal);
+    private void tampilkanSaldo() {
+        boolean sembunyi = session.isSaldoTersembunyi();
+        txtSaldo.setText(sembunyi ? "Rp ••••••" : Format.rupiah(db.saldo(userId)));
+        btnEyeSaldo.setImageResource(sembunyi ? R.drawable.ic_eye_off : R.drawable.ic_eye);
     }
 
-    // Mengubah satuan dp ke pixel
-    private int dp(int nilai) {
-        return (int) (
-                nilai * getResources().getDisplayMetrics().density + 0.5f
-        );
+    private void muatData() {
+        tampilkanAvatar(imgAvatar, db.getUser(userId));
+        txtGreeting.setText(Format.sapaan());
+        tampilkanSaldo();
+
+        Calendar c = Calendar.getInstance();
+        long awal = Format.awalBulan(c.get(Calendar.YEAR), c.get(Calendar.MONTH));
+        long akhir = Format.akhirBulan(c.get(Calendar.YEAR), c.get(Calendar.MONTH));
+        txtMasuk.setText(Format.rupiah(db.total(userId, Transaksi.MASUK, awal, akhir)));
+        txtKeluar.setText(Format.rupiah(db.total(userId, Transaksi.KELUAR, awal, akhir)));
+
+        List<Transaksi> data = db.daftarTransaksi(userId, null, null, 0, Long.MAX_VALUE, true, 3);
+        adapter.setData(data,
+                "Belum ada transaksi",
+                "Tekan tombol Tambah Transaksi untuk mencatat pemasukan atau pengeluaran pertamamu.");
     }
 }
