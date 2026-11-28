@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ivory">#F3F6FB</color>
+    <color name="cream">#EAF0FF</color>
+    <color name="peach_light">#EAF2FF</color>
+
+    <color name="terracotta">#0F6DFF</color>
+    <color name="terracotta_dark">#0A5FDB</color>
+
+    <color name="sage">#1D7AF6</color>
+    <color name="sage_dark">#0F2947</color>
+    <color name="sage_light">#EAF2FF</color>
+
+    <color name="text_primary">#1D2430</color>
+    <color name="text_secondary">#6D7785</color>
+
+    <color name="input_background">#F3F5F9</color>
+    <color name="input_stroke">#D8DDE7</color>
+    <color name="white">#FFFFFF</color>
+    <color name="peach">#F5F8FF</color>
+</resources>
