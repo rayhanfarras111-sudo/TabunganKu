@@ -3,6 +3,7 @@
 
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="true"
@@ -11,37 +12,89 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
-        <!-- ID aplikasi AdMob (ID UJI dari Google, ganti dengan ID asli saat rilis) -->
+        <!-- ID aplikasi AdMob -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-3940256099942544~3347511713" />
 
-        <!-- Halaman Login (pertama dibuka) -->
+        <!-- Halaman Login -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
         </activity>
 
-        <activity android:name=".RegisterActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".HomeActivity" android:exported="false" />
-        <activity android:name=".RiwayatActivity" android:exported="false" />
-        <activity android:name=".TransaksiActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".ProfilActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <!-- Halaman lainnya -->
+        <activity
+            android:name=".RegisterActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
-        <!-- FileProvider: tempat kamera menyimpan hasil foto sementara -->
+        <activity
+            android:name=".HomeActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".RiwayatActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".TransaksiActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ProfilActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Halaman penerima foto struk dari WhatsApp -->
+        <activity
+            android:name=".ScanStrukActivity"
+            android:exported="true"
+            android:label="TabunganKu - Scan Struk">
+
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+
+        </activity>
+
+        <service
+            android:name=".NotifikasiService"
+            android:exported="true"
+            android:label="TabunganKu"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <activity
+            android:name=".KonfirmasiNotifActivity"
+            android:exported="false"
+            android:label="Simpan Transaksi" />
+
+        <!-- FileProvider -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
+
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
+
         </provider>
+
     </application>
 </manifest>
