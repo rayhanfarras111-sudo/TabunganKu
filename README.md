@@ -32,8 +32,4 @@ Atau buat akun baru lewat **Daftar di sini**.
 Layout ada di `res/layout/` (`activity_main.xml`, `activity_home.xml`, `activity_riwayat.xml`,
 `activity_transaksi.xml`, `activity_profil.xml`, `activity_register.xml`).
 
-## Catatan
-- Data disimpan lokal di SQLite pada perangkat (tidak ada server). Password disimpan sebagai hash SHA-256 + salt.
-- Biometrik butuh Android 9+ dan sudah ada sidik jari/wajah terdaftar; login manual dulu minimal sekali.
-- "Lupa Password" bekerja offline: reset langsung di perangkat (cocok untuk tugas/demo).
-- Min SDK 23 (Android 6.0), target SDK 35. AGP 8.7.3 + Gradle 8.9.
+#
