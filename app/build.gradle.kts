@@ -31,6 +31,10 @@ dependencies {
     // FileProvider
     implementation("androidx.core:core:1.13.1")
 
+    // AppCompat & Material
+    implementation(libs.appcompat)
+    implementation(libs.material)
+
     // RecyclerView
     implementation("androidx.recyclerview:recyclerview:1.3.2")
 
